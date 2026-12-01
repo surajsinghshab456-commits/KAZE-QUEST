@@ -1,0 +1,159 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #09090b;
+  color: #f4f4f5;
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Cyberpunk HUD Grid Background */
+.cyber-grid-bg {
+  background-color: #09090b;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.14), transparent 38%),
+    radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.11), transparent 36%),
+    radial-gradient(circle at 50% 90%, rgba(244, 63, 94, 0.08), transparent 42%),
+    linear-gradient(to right, rgba(139, 92, 246, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+}
+
+/* Angled RPG Panel Geometry */
+.hud-panel {
+  background: rgba(17, 17, 24, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  clip-path: polygon(
+    0 12px,
+    12px 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+}
+
+.hud-clip-sm {
+  clip-path: polygon(
+    0 8px,
+    8px 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0 100%
+  );
+}
+
+.hud-text-glow-purple {
+  text-shadow: 0 0 12px rgba(139, 92, 246, 0.65);
+}
+
+.hud-text-glow-cyan {
+  text-shadow: 0 0 12px rgba(6, 182, 212, 0.65);
+}
+
+.hud-text-glow-crimson {
+  text-shadow: 0 0 12px rgba(244, 63, 94, 0.65);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.45);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(6, 182, 212, 0.7);
+}
+
+/* Faint Cyberpunk Scanlines */
+.cyber-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(6, 182, 212, 0.08) 4px
+  );
+}
+
+/* Liquid XP Shimmer */
+@keyframes xpShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.xp-liquid-shimmer {
+  animation: xpShimmer 2.4s ease-in-out infinite;
+}
+
+/* Glitch Text Effect for System Level-Up Modal */
+@keyframes systemGlitch {
+  0%,
+  92%,
+  100% {
+    transform: translate(0);
+    text-shadow: 0 0 12px rgba(6, 182, 212, 0.7);
+  }
+  94% {
+    transform: translate(-2px, 1px);
+    text-shadow: -2px 0 #f43f5e, 2px 0 #06b6d4;
+  }
+  96% {
+    transform: translate(2px, -1px);
+    text-shadow: 2px 0 #8b5cf6, -2px 0 #06b6d4;
+  }
+  98% {
+    transform: translate(-1px, 0);
+    text-shadow: -1px 0 #06b6d4, 1px 0 #f43f5e;
+  }
+}
+
+.glitch-text {
+  animation: systemGlitch 3.2s infinite;
+}
+
+/* Boss Impact Shake */
+@keyframes bossShake {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  20% {
+    transform: translate(-4px, 2px) rotate(-4deg);
+  }
+  40% {
+    transform: translate(4px, -2px) rotate(4deg);
+  }
+  60% {
+    transform: translate(-3px, -1px) rotate(-2deg);
+  }
+  80% {
+    transform: translate(3px, 1px) rotate(2deg);
+  }
+}
+
+.boss-shake {
+  animation: bossShake 0.42s ease-in-out;
+}

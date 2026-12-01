@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String       @id @default(cuid())
+  username          String       @unique
+  email             String       @unique
+  passwordHash      String
+  hunterClass       String       @default("Shadow Assassin")
+  level             Int          @default(1)
+  xp                Int          @default(0)
+  gold              Int          @default(50)
+  streak            Int          @default(0)
+  lastCompletedDate DateTime?
+  equippedWeaponId  String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  equippedWeapon Weapon?      @relation("EquippedWeapon", fields: [equippedWeaponId], references: [id], onDelete: SetNull)
+  quests         Quest[]
+  weapons        UserWeapon[]
+  studyLogs      StudyLog[]
+}
+
+model Quest {
+  id          String    @id @default(cuid())
+  userId      String
+  title       String
+  subject     String    @default("General")
+  rank        String    @default("E") // E, C, A, S
+  xpReward    Int       @default(25)
+  goldReward  Int       @default(10)
+  isCompleted Boolean   @default(false)
+  isDaily     Boolean   @default(true)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Weapon {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  description String
+  rarity      String       // Common, Rare, Epic, Legendary, Mythic
+  unlockLevel Int          @default(1)
+  goldCost    Int          @default(0)
+  iconName    String       // Identifier mapped to custom SVG/Lucide icon
+  statBonus   String       // e.g. "+5% Focus XP"
+  xpBonusPct  Int          @default(0)
+  createdAt   DateTime     @default(now())
+
+  unlockedBy UserWeapon[]
+  equippedBy User[]       @relation("EquippedWeapon")
+}
+
+model UserWeapon {
+  id         String   @id @default(cuid())
+  userId     String
+  weaponId   String
+  unlockedAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weapon Weapon @relation(fields: [weaponId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weaponId])
+}
+
+model StudyLog {
+  id        String   @id @default(cuid())
+  userId    String
+  dateKey   String   // YYYY-MM-DD in UTC or local ISO day
+  xpGained  Int      @default(0)
+  minutes   Int      @default(0)
+  source    String   @default("QUEST") // QUEST | FOCUS
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, dateKey])
+}
