@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Coins, Sparkles, Wand2, X, Zap } from "lucide-react";
 import { QUEST_RANK_CONFIG, QuestRank } from "@/lib/rpg";
+import { apiFetch } from "@/lib/apiClient";
 import { GeneratedQuestDraft, generateQuestsFromSyllabus } from "@/lib/questGenerator";
 
 const PRESET_SYLLABI = [
@@ -40,7 +41,7 @@ export function AiQuestGeneratorModal({
     try {
       let generated: GeneratedQuestDraft[] | null = null;
       try {
-        const res = await fetch("/api/quests/generate", {
+        const res = await apiFetch("/api/quests/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ syllabus }),

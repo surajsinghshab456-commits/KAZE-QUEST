@@ -15,6 +15,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { QuestRank } from "@/lib/rpg";
+import { apiFetch, setStoredAuthToken } from "@/lib/apiClient";
 import {
   buildAnalytics,
   buildArmoryWeapons,
@@ -144,15 +145,15 @@ export function DashboardClient() {
 
   const fetchBackendHudData = useCallback(async (): Promise<boolean> => {
     try {
-      const meRes = await fetch("/api/auth/me");
+      const meRes = await apiFetch("/api/auth/me");
       if (!meRes.ok) return false;
 
       const [meData, qRes, armoryRes, analyticsRes, lbRes] = await Promise.all([
         meRes.json(),
-        fetch("/api/quests"),
-        fetch("/api/armory"),
-        fetch("/api/analytics"),
-        fetch("/api/leaderboard"),
+        apiFetch("/api/quests"),
+        apiFetch("/api/armory"),
+        apiFetch("/api/analytics"),
+        apiFetch("/api/leaderboard"),
       ]);
 
       const [qData, armoryData, analyticsData, lbData] = await Promise.all([
@@ -209,7 +210,7 @@ export function DashboardClient() {
   }) => {
     playTabClick();
     if (dataSource === "prisma") {
-      const res = await fetch("/api/quests", {
+      const res = await apiFetch("/api/quests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -240,7 +241,7 @@ export function DashboardClient() {
     if (dataSource === "prisma") {
       const createdList: QuestItem[] = [];
       for (const draft of drafts) {
-        const res = await fetch("/api/quests", {
+        const res = await apiFetch("/api/quests", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(draft),
@@ -272,7 +273,7 @@ export function DashboardClient() {
   ) => {
     playTabClick();
     if (dataSource === "prisma") {
-      const res = await fetch(`/api/quests/${id}`, {
+      const res = await apiFetch(`/api/quests/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -300,7 +301,7 @@ export function DashboardClient() {
     const previousLevel = user?.level ?? prevLevelRef.current;
 
     if (dataSource === "prisma") {
-      const res = await fetch(`/api/quests/${quest.id}`, {
+      const res = await apiFetch(`/api/quests/${quest.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "complete" }),
@@ -364,7 +365,7 @@ export function DashboardClient() {
   const handleDeleteQuest = async (id: string) => {
     playTabClick();
     if (dataSource === "prisma") {
-      const res = await fetch(`/api/quests/${id}`, { method: "DELETE" });
+      const res = await apiFetch(`/api/quests/${id}`, { method: "DELETE" });
       if (res.ok) {
         setQuests((prev) => prev.filter((q) => q.id !== id));
       }
@@ -382,7 +383,7 @@ export function DashboardClient() {
       const previousLevel = user?.level ?? prevLevelRef.current;
 
       if (dataSource === "prisma") {
-        const res = await fetch("/api/focus/complete", {
+        const res = await apiFetch("/api/focus/complete", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ minutes }),
@@ -448,7 +449,7 @@ export function DashboardClient() {
   const handleBuyWeapon = async (weaponId: string) => {
     playTabClick();
     if (dataSource === "prisma") {
-      const res = await fetch("/api/armory/buy", {
+      const res = await apiFetch("/api/armory/buy", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ weaponId }),
@@ -479,7 +480,7 @@ export function DashboardClient() {
   const handleEquipWeapon = async (weaponId: string) => {
     playTabClick();
     if (dataSource === "prisma") {
-      const res = await fetch("/api/armory/equip", {
+      const res = await apiFetch("/api/armory/equip", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ weaponId }),
@@ -509,9 +510,10 @@ export function DashboardClient() {
 
   const handleLogout = async () => {
     playTabClick();
+    setStoredAuthToken(null);
     logoutCurrentAccount();
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await apiFetch("/api/auth/logout", { method: "POST" });
     } catch {
       // Ignore offline logout
     }

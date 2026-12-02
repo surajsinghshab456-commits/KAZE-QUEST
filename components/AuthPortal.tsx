@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowRight, Flame, ShieldAlert, Sparkles, Swords, Terminal } from "lucide-react";
 import { HUNTER_CLASSES, HunterClass } from "@/lib/rpg";
+import { apiFetch, setStoredAuthToken } from "@/lib/apiClient";
 import {
   getActiveAccount,
   loginDemoAccount,
@@ -27,7 +28,7 @@ export function AuthPortal() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/auth/me");
+        const res = await apiFetch("/api/auth/me");
         if (res.ok && !cancelled) {
           router.replace("/dashboard");
           return;
@@ -55,20 +56,23 @@ export function AuthPortal() {
           ? { email, password }
           : { username, email, password, hunterClass };
 
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
+        if (typeof data.token === "string") {
+          setStoredAuthToken(data.token);
+        }
         router.push("/dashboard");
         router.refresh();
         return;
       }
 
       // If backend returned an auth/validation error, check localStorage demo store for local-only accounts
-      const data = await res.json().catch(() => ({}));
       const localResult =
         mode === "login"
           ? loginWithCredentials(email, password)
@@ -110,7 +114,7 @@ export function AuthPortal() {
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/login", {
+      const res = await apiFetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -119,6 +123,10 @@ export function AuthPortal() {
         }),
       });
       if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (typeof data.token === "string") {
+          setStoredAuthToken(data.token);
+        }
         loginDemoAccount();
         router.push("/dashboard");
         router.refresh();
